@@ -5,24 +5,16 @@ import json
 
 bugswarmapi = DatabaseAPI(token = 'ECS245-TOKEN')
 
-### randomly choose artifacts tags
-# api_filter = '{"lang":{"$in":["Java"]},"status":"active","build_system":{"$in":["Maven","Ant","Gradle"]},"classification.code":{"$in":["Yes","Partial","No","NA"]},"classification.build":{"$in":["Yes","Partial","No","NA"]},"classification.test":{"$in":["Yes","Partial","No","NA"]}}'
-# artifacts_java = bugswarmapi.filter_artifacts(api_filter)
-# random_5 = random.sample(artifacts_java, 5)
+## randomly choose artifacts tags
+api_filter = '{"lang":{"$in":["Java"]},"status":"active","build_system":{"$in":["Maven","Ant","Gradle"]},"classification.code":{"$in":["Yes","Partial","No","NA"]},"classification.build":{"$in":["Yes","Partial","No","NA"]},"classification.test":{"$in":["Yes","Partial","No","NA"]}}'
+artifacts_java = bugswarmapi.filter_artifacts(api_filter)
+random_40 = random.sample(artifacts_java, 40)
 
-# for a in random_5:
-#     print(a['current_image_tag'])
+for a in random_5:
+    print(a['current_image_tag'])
 
-image_tags = ['pgjdbc-pgjdbc-343084227', 
-              'zxing-zxing-139981065',
-              'HubSpot-Baragon-79555905',
-              'Adobe-Consulting-Services-acs-aem-commons-374231979',
-              'tananaev-traccar-199074167',
-              'OpenAPITools-openapi-generator-10477204094',
-              'openmrs-openmrs-core-24736822277',
-              'junkdog-artemis-odb-73732150']
-
-for image_tag in image_tags:
+for i in image_tags:
+    image_tag = i['current_image_tag']
     # code diff
     code_diff = bugswarmapi.get_diff(image_tag)
 
