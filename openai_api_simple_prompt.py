@@ -94,17 +94,11 @@ The uploaded file contains TWO sections:
 
 Both are required for full debugging context.
 
-Create a detailed software bug report with at least:
-- Concise summary of the bug
-- Steps to reproduce (if inferable)
-- Expected vs. actual behavior
-- Root cause hypothesis referencing both log and diff
-- Potential fix or next debugging steps
+Create a detailed software bug report with these information
 """
 
     completion = client.chat.completions.create(
-        model="gpt-4.1-mini",
-        temperature=0,
+        model="gpt-5-mini",
         messages=[
             {
                 "role": "user",
@@ -135,7 +129,7 @@ Create a detailed software bug report with at least:
     openai_dir = os.path.join(out_dir, "openai_api")
     os.makedirs(openai_dir, exist_ok=True)
 
-    bug_report_path = os.path.join(openai_dir, f"openai_report_{artifact_name}.txt")
+    bug_report_path = os.path.join(openai_dir, f"simple_report_{artifact_name}.txt")
 
     with open(bug_report_path, "w", encoding="utf-8") as f:
         f.write(bug_report)
