@@ -1,0 +1,86 @@
+Title
+- NameError: "Optional" not defined during test collection — missing typing import in riscemu/types/binary_data_memory_section.py
+
+Steps to Reproduce
+1. Checkout the repository state used in the CI (before or without the typing import change).
+2. Install dependencies (pip install -r requirements.txt -r requirements-dev.txt).
+3. Run pytest (or run the CI job): pytest -W error
+4. Observe import/collection phase failure.
+
+Triggering Input / Conditions
+- Running pytest (test collection) on Python 3.10.
+- Import of riscemu package triggers module imports which reach riscemu/types/binary_data_memory_section.py.
+- That file contains an annotation using Optional (flags: Optional[MemoryFlags] = None) but did not import Optional from typing.
+
+Expected Behavior
+- Test collection should proceed and tests should be executed.
+- Importing riscemu.types.binary_data_memory_section should succeed; the Optional type used in annotations should be resolved (no NameError).
+
+Observed Behavior
+- Test collection aborts during import with NameError: name 'Optional' is not defined.
+- 4 errors during collection; all stem from the same missing symbol.
+
+Key error message from CI / Observed stack trace (relevant excerpt)
+- riscemu/types/binary_data_memory_section.py:19: in BinaryDataMemorySection
+-     flags: Optional[MemoryFlags] = None,
+- E   NameError: name 'Optional' is not defined
+
+Full relevant stack-trace excerpt from the build log
+- File import chain (abridged):
+  - test/test_helpers.py -> test/__init__.py -> test/test_tokenizer.py -> riscemu.tokenizer -> riscemu.__init__ -> riscemu/types/__init__ -> riscemu/types/binary_data_memory_section.py
+- Error:
+  riscemu/types/binary_data_memory_section.py:19: in BinaryDataMemorySection
+      flags: Optional[MemoryFlags] = None,
+  E   NameError: name 'Optional' is not defined
+
+Relevant Code Snippets (from the diff and error)
+- The failing line (reported in the trace):
+  flags: Optional[MemoryFlags] = None
+
+- The patch that fixes the issue (from CODE DIFF):
+  +from typing import Optional
+  from . import (
+      MemorySection,
+      InstructionContext,
+      ...
+
+Other changes in the diff (unrelated to this error):
+- Minor formatting/trailing comma change in riscemu/__main__.py
+- README.md addition
+
+Patch / Suggested Fixes
+1) Minimal fix (already present in the code diff)
+- Add an explicit import for Optional at top of riscemu/types/binary_data_memory_section.py:
+  from typing import Optional
+
+This resolves the immediate NameError because Optional will be defined when the annotation is evaluated.
+
+2) Alternative / more robust fixes (recommended)
+- Option A — Postpone evaluation of annotations project-wide:
+  Add at the head of modules (or globally via a consistent policy):
+    from __future__ import annotations
+  This makes annotations be stored as strings (PEP 563) and prevents the runtime from requiring typing names to be present at import time. Then explicit typing imports are required only when the code actually needs them (e.g., for runtime checks or isinstance).
+
+- Option B — Use fully-qualified name in annotation:
+  flags: "Optional[MemoryFlags]"  # using a string literal avoids runtime evaluation
+  but this is error-prone and inconsistent across files; better to use Option A.
+
+- Option C — Use typing.Optional explicitly where used:
+  import typing
+  flags: typing.Optional[MemoryFlags] = None
+
+3) Suggested hygiene:
+- Add a quick static import-check or run mypy/flake to catch missing typing imports.
+- Add a small unit test that imports the top-level package to detect import-time NameErrors during CI collection earlier.
+
+Status / Patch included
+- The CODE DIFF shows the minimal fix: adding "from typing import Optional" at top of riscemu/types/binary_data_memory_section.py. After applying that change, the NameError should be resolved. If CI still fails, check for other type names used in annotations that may also be missing imports (e.g., MemoryFlags) or consider adding from __future__ import annotations for all modules to defer annotation evaluation.
+
+Recommended next steps
+1. Ensure the change adding "from typing import Optional" is present in the branch/commit that CI runs (the failing CI indicates the import was missing at runtime).
+2. Re-run CI / pytest.
+3. If further import-time NameErrors appear for other typing names, consider enabling "from __future__ import annotations" across the codebase (or at least in packages under riscemu/types) and/or ensure all typing names used in evaluated annotations are imported.
+
+If you want, I can:
+- Produce a one-line patch applying the "from __future__ import annotations" change to all files in riscemu/types, or
+- Search the codebase for other uses of Optional / other typing names and produce a checklist of files that likely need imports.

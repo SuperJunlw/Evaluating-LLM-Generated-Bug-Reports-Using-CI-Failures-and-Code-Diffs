@@ -98,9 +98,15 @@ CODE DIFF
 
     Both are required for full debugging context.
 
-    Create a detailed software bug report with these sections in mind.
-    The report should include: Itemizations, Keyword completeness,
-    Code Samples, Stack Traces, Patches, Readability.
+    You are a software engineer assistant. Based on the build log and code diff, generate a detailed bug report that includes:
+    1. Title: Provide a concise title describing the bug.
+    2. Steps to Reproduce: List clear, itemized steps.
+    3. Triggering Input: Include the input, parameters, or conditions that caused the bug.
+    4. Expected Behavior: Describe what the program should do.
+    5. Observed Behavior: Describe what actually happens, including error messages.
+    6. Relevant Code Snippets: Include relevant code from the diff.
+    7. Stack Traces: Include any stack trace from the build log.
+    8. Patches / Suggested Fixes: Include if available in the diff.
     """
 
     completion = client.chat.completions.create(
@@ -135,7 +141,7 @@ CODE DIFF
     openai_dir = os.path.join(out_dir, "openai_api")
     os.makedirs(openai_dir, exist_ok=True)
 
-    bug_report_path = os.path.join(openai_dir, f"simple_report_{artifact_name}.txt")
+    bug_report_path = os.path.join(openai_dir, f"smart_report_{artifact_name}.txt")
 
     with open(bug_report_path, "w", encoding="utf-8") as f:
         f.write(bug_report)
