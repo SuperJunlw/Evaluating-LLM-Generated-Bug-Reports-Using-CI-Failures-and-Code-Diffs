@@ -77,7 +77,7 @@ CODE DIFF
 
     print("Uploading merged file to Gemini API...")
 
-    genai.configure(api_key="AIzaSyDogykowrxleN1aMmOE8eu7obiR4tCu5vg")
+    genai.configure(api_key = os.getenv("GEMINIAI_API_KEY"))  #export GEMINIAI_API_KEY="Your Key"
     model = genai.GenerativeModel("gemini-2.5-flash")
 
     uploaded_file = genai.upload_file(path=merged_path)
