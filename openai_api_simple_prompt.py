@@ -87,32 +87,30 @@ CODE DIFF
     )
     print("✔ File uploaded. Asking LLM for bug report...")
 
+    # Read the merged file as plain text
+    with open(merged_path, "r", encoding="utf-8") as f:
+        merged_text = f.read()
+
     prompt = """
-The uploaded file contains TWO sections:
+The following text contains TWO sections:
 1. BUILD LOG
 2. CODE DIFF
 
 Both are required for full debugging context.
 
-Create a detailed software bug report with these information
+Create a detailed software bug report with these sections in mind.
 """
 
     completion = client.chat.completions.create(
-        model="gpt-5-mini",
+        model="gpt-5-mini",   # or whatever model you're actually using
         messages=[
             {
                 "role": "user",
                 "content": [
                     {
-                        "type": "file",
-                        "file": {
-                            "file_id": uploaded_file.id,
-                        },
-                    },
-                    {
                         "type": "text",
-                        "text": prompt,
-                    },
+                        "text": prompt + "\n\n" + merged_text,
+                    }
                 ],
             }
         ],
@@ -120,10 +118,16 @@ Create a detailed software bug report with these information
 
     # Extract text from the response
     message = completion.choices[0].message
-    bug_report = ""
-    for part in message.content:
-        if part.type == "text":
-            bug_report += part.text
+    content = message.content
+
+    # Handle BOTH formats: string OR list-of-blocks
+    if isinstance(content, str):
+        bug_report = content
+    else:
+        bug_report = ""
+        for block in content:
+            if block["type"] == "text":
+                bug_report += block["text"]
 
     # Save bug report under out_dir/openai_api/
     openai_dir = os.path.join(out_dir, "openai_api")
