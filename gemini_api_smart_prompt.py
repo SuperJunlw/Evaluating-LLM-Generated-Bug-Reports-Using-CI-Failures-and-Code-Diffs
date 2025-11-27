@@ -97,7 +97,7 @@ CODE DIFF
     4. Expected Behavior: Describe what the program should do.
     5. Observed Behavior: Describe what actually happens, including error messages.
     6. Relevant Code Snippets: Include relevant code from the diff.
-    7. Stack Traces: Include any stack trace from the build log.
+    7. Stack Traces: Include necessary stack trace from the build log.
     8. Patches / Suggested Fixes: Include if available in the diff.
     """
 

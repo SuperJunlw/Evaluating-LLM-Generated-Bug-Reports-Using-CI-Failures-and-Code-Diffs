@@ -43,6 +43,20 @@ def main():
         print("Error: Could not retrieve build log.")
         return
 
+    # Trim to last 220,000 tokens (≈ 1,040,000 characters)
+    MAX_TOKENS = 220_000
+    APPROX_CHARS_PER_TOKEN = 4
+    MAX_CHARS = MAX_TOKENS * APPROX_CHARS_PER_TOKEN
+
+    # Ensure log is a string
+    if not isinstance(failed_build_log, str):
+        failed_build_log = str(failed_build_log)
+
+    # Trim if too large
+    if len(failed_build_log) > MAX_CHARS:
+        failed_build_log = failed_build_log[-MAX_CHARS:]
+        print(f"Log trimmed to last {MAX_TOKENS} tokens (~{MAX_CHARS} chars).")
+
     # ------------------------------------
     # 5. Create output directory
     # ------------------------------------
@@ -105,7 +119,7 @@ CODE DIFF
     4. Expected Behavior: Describe what the program should do.
     5. Observed Behavior: Describe what actually happens, including error messages.
     6. Relevant Code Snippets: Include relevant code from the diff.
-    7. Stack Traces: Include any stack trace from the build log.
+    7. Stack Traces: Include necessary stack trace from the build log.
     8. Patches / Suggested Fixes: Include if available in the diff.
     """
 
