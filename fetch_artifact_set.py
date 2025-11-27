@@ -14,7 +14,7 @@ NUM_ARTIFACTS = 40
 
 # Approximate max tokens allowed for (build log + code diff)
 # Rough heuristic: ~4 characters per token
-MAX_TOKENS = 260_000
+MAX_TOKENS = 200_000
 
 # Output file
 OUTPUT_FILE = "java_artifacts_40.txt"
