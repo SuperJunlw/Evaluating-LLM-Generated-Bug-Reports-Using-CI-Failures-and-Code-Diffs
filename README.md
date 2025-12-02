@@ -26,7 +26,7 @@ Install google.generativeai for Gemini:  `pip3 install google.generativeai`
   
 Install openai for OpenAI: `pip3 install openai`
   
-Install readability tool, we use `textdescriptives` to automatically generate a readability score for the bug report:
+Install the readability tool, we use `textdescriptives` to automatically generate a readability score for the bug report:
 ```
 pip3 install spacy textdescriptives
 python -m spacy download en_core_web_sm
@@ -34,22 +34,22 @@ python -m spacy download en_core_web_sm
 
 #### Using Docker
 
-To run project in docker:`
+To run the project in Docker:`
 ```
 docker build -t llm-bug-report
 docker run -it  llm-bug-report
 ```
-To run project docker within sandbox:
+To run the project in Docker within the sandbox:
 ```
 mkdir ~/llm-sandbox
 docker run -it -v ~/llm-sandbox:/sandbox llm-bug-report
 ```
-To run project without building and directly from DockerHub:
+To run the project without building and directly from DockerHub:
 ```
 docker pull ahnaf005/llm-bug-report:latest
 docker run -it ahnaf005/llm-bug-report
 ```
-If there are any permission related issues, try use `sudo` before the `docker` commands.
+If there are any permission-related issues, try using `sudo` before the `docker` commands.
 
 #### To generate the bug report
 
@@ -58,7 +58,7 @@ After the dependencies are set up in the environment, set up the LLM API key in 
 export OPENAI_API_KEY="YOUR_KEY"
 export GEMINIAI_API_KEY="YOUR_KEY"
 ```
-To generate the bug reports and readability scores for one artifact:
+To generate the bug reports and readability scores for ONE artifact:
 ```
 ./run_prompts.sh <ARTIFACT_TAG>
 ```
