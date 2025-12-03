@@ -20,6 +20,8 @@ Using Google's `gemini-2.5-flash` and OpenAI's `gpt-5-mini` as LLMs. For each mo
 
 #### Without using Docker
 
+Clone the repository
+
 Install the dependencies:
 
 Install google.generativeai for Gemini:  `pip3 install google.generativeai`
@@ -58,14 +60,14 @@ After the dependencies are set up in the environment, set up the LLM API key in 
 export OPENAI_API_KEY="YOUR_KEY"
 export GEMINIAI_API_KEY="YOUR_KEY"
 ```
-To generate the bug reports and readability scores for ONE artifact:
+To generate the bug reports and readability scores for ONE artifact (approx. 1 - 3 mins, varies depending on the size of the build log + code diff, the max we experience is around 3 mins)
 ```
 chmod +x run_prompts.sh
 ./run_prompts.sh <ARTIFACT_TAG>
 ```
 This will generate all 4 reports and their readability scores, and they will be saved to the output folder. We generate reports for one artifact each time due to the LLM API usage limitations.
 
-To run all artifacts in `java_artifacts_40.txt` and generate reports for all of them:
+To run all artifacts in `java_artifacts_40.txt` and generate reports for all of them (Not recommended, this might take more than two hours):
 ```
 chmod +x run_all_artifacts.sh
 ./run_all_artifacts.sh java_artifacts_40.txt
