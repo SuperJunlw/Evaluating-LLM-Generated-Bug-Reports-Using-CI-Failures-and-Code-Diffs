@@ -72,7 +72,7 @@ After the dependencies are set up in the environment or running the docker, set 
 export OPENAI_API_KEY="YOUR_KEY"
 export GEMINIAI_API_KEY="YOUR_KEY"
 ```
-To generate the bug reports and readability scores for ONE artifact (approx. 1 - 3 mins, varies depending on the size of the build log + code diff, the max we experience is around 3 mins)
+To generate the bug reports and readability scores for ONE artifact (approx. 1 - 3 mins, varies depending on the size of the build log + code diff, the max we experienced is around 3 mins)
 ```
 ./run_prompts.sh <ARTIFACT_TAG>
 ```
@@ -103,7 +103,7 @@ To evaluate the quality of the generated reports, we create a custom rubric:
 
 - Patches (Score: 0 / 1). A description of a patch or fix.
 
-- Readability (Score: 0 / 0.5 / 1 / 1.5 / 2). Using the scores from the readability tool and normalising them
+- Readability (Score: 0 / 0.5 / 1 / 1.5 / 2). Using the scores from the readability tool and normalising those scores based on all the readability tools, so each normalising score will get 0, 0,5, 1, 1.5, or 2.
 
 - Structure (Score: 0 / 1). This metric evaluates the overall organisation of the report
 
