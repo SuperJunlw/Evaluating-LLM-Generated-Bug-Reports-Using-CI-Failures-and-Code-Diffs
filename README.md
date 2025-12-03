@@ -10,20 +10,26 @@ Running the script in [fetch_artifact_set.py](fetch_artifact_set.py) will genera
 
 ## 2. Set up and Generate Bug Reports
 
+Install Docker: <https://docs.docker.com/engine/install>
+
 ### 2.1. Models and Prompts
 
 Using Google's `gemini-2.5-flash` and OpenAI's `gpt-5-mini` as LLMs. For each model, we generate one bug report using "simple" prompt and one using "smart" prompt. Thus, from one artifact, we can generate 4 bug reports.
 
 ### 2.2. Set up and Generate
 
-#### There are two options to set up the dependencies.
+#### There are two options to run the projects.
 
-#### Without using Docker
+#### Without using Docker(Set up dependencies in a local/virtual environment)
 
 Clone the repository
 
 Install the dependencies:
 
+Install the BugSwarm toolset and the client with `pip` (requires Python 3.8 or later):
+```
+python3 -m pip install bugswarm-common bugswarm-client
+```
 Install google.generativeai for Gemini:  
 ```
 pip3 install google.generativeai
@@ -42,12 +48,12 @@ python -m spacy download en_core_web_sm
 
 #### Using Docker
 
-To run the project in Docker:`
+To run the project environment in Docker:`
 ```
 docker build -t llm-bug-report
 docker run -it  llm-bug-report
 ```
-To run the project in Docker within the sandbox:
+To run the project environment in Docker with a sandbox:
 ```
 mkdir ~/llm-sandbox
 docker run -it -v ~/llm-sandbox:/sandbox llm-bug-report
@@ -57,26 +63,28 @@ To run the project without building and directly from DockerHub:
 docker pull ahnaf005/llm-bug-report:latest
 docker run -it ahnaf005/llm-bug-report
 ```
-If there are any permission-related issues, try using `sudo` before the `docker` commands.
+After running either of these options, you can see the cmd environment inside the project(app) directory and follow the next section to actually generate bug reports. If there are any permission-related issues, try using `sudo` before the `docker` commands.
 
 #### To generate the bug report
 
-After the dependencies are set up in the environment, set up the LLM API key in the environment:
+After the dependencies are set up in the environment or running the docker, set up the LLM API key in the environment:
 ```
 export OPENAI_API_KEY="YOUR_KEY"
 export GEMINIAI_API_KEY="YOUR_KEY"
 ```
 To generate the bug reports and readability scores for ONE artifact (approx. 1 - 3 mins, varies depending on the size of the build log + code diff, the max we experience is around 3 mins)
 ```
-chmod +x run_prompts.sh
 ./run_prompts.sh <ARTIFACT_TAG>
 ```
-This will generate all 4 reports and their readability scores, and they will be saved to the output folder. We generate reports for one artifact each time due to the LLM API usage limitations.
+This will generate all 4 reports and their readability scores, and they will be saved to the output folder named by the corresponding artifact. We generate reports for one artifact each time due to the LLM API usage limitations.
 
 To run all artifacts in `java_artifacts_40.txt` and generate reports for all of them (Not recommended, this might take more than two hours):
 ```
-chmod +x run_all_artifacts.sh
 ./run_all_artifacts.sh java_artifacts_40.txt
+```
+If there is any permission related issues, try running the following
+```
+chmod +x 'executable-file-name'
 ```
 ## 3. Evaluation
 
