@@ -106,5 +106,5 @@ We manually scored all the reports using the custom rubric and computed a statis
 Here are the results of the statistical analysis:
 ![Screenshot](./image/table1.png)
 
-All the scoring can be found [here](./data/Bug%Report%Manuel%Evaluation%Scores). 
+All the scoring can be found [here](./data/Bug_Report_Manuel_Evaluation_Scores.csv). 
 
