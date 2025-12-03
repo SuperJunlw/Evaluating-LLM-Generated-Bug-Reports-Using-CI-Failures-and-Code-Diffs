@@ -60,10 +60,34 @@ export GEMINIAI_API_KEY="YOUR_KEY"
 ```
 To generate the bug reports and readability scores for ONE artifact:
 ```
+chmod +x run_prompts.sh
 ./run_prompts.sh <ARTIFACT_TAG>
 ```
 This will generate all 4 reports and their readability scores, and they will be saved to the output folder. We generate reports for one artifact each time due to the LLM API usage limitations.
 
+To run all artifacts in `java_artifacts_40.txt` and generate reports for all of them:
+```
+chmod +x run_all_artifacts.sh
+./run_all_artifacts.sh java_artifacts_40.txt
+```
+## 3. Evaluation
 
+### 3.1. Custom rubric
+To evaluate the quality of the generated reports, we create a custom rubric:
 
+- Key-Aspect Completeness (Total score: 4):
+    - Triggering information (Score: 0 / 1): Includes the relevant methods and the triggering conditions or parameters.
+    - Expected behavior(Score: 0 / 1): Describes the intended behavior of the program.
+    - Observed behavior(Score: 0 / 1): Describes the actual behavior of the program.
+    - Steps to reproduce(Score: 0 / 1): Lists the procedures needed to trigger the bug.
+
+- Code samples (Score: 0 / 0.5 / 1). We examined whether the bug report includes the relevant code snippet where the bug occurs
+
+- Stack Traces (Score: 0 / 0.5 / 1). A complete and focused stack trace that includes all essential lines necessary for debugging.
+
+- Patches (Score: 0 / 1). A description of patch or fix.
+
+- Readability (Score: 0 / 0.5 / 1 / 1.5 / 2). Using the scores from the readability tool and normalizing them
+
+- Structure (Score: 0 / 1). This metric evaluates the overall organization of the report
 
