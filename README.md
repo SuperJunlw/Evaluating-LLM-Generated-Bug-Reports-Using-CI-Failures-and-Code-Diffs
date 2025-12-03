@@ -93,9 +93,16 @@ To evaluate the quality of the generated reports, we create a custom rubric:
 
 - Stack Traces (Score: 0 / 0.5 / 1). A complete and focused stack trace that includes all essential lines necessary for debugging.
 
-- Patches (Score: 0 / 1). A description of patch or fix.
+- Patches (Score: 0 / 1). A description of a patch or fix.
 
-- Readability (Score: 0 / 0.5 / 1 / 1.5 / 2). Using the scores from the readability tool and normalizing them
+- Readability (Score: 0 / 0.5 / 1 / 1.5 / 2). Using the scores from the readability tool and normalising them
 
-- Structure (Score: 0 / 1). This metric evaluates the overall organization of the report
+- Structure (Score: 0 / 1). This metric evaluates the overall organisation of the report
+
+### 3.2. Statistics Analysis
+
+We manually scored all the reports using the custom rubric and computed a statistical analysis on the scores of the bug reports.
+
+Here are the results of the statistical analysis:
+![Screenshot](./image/table1.png)
 
