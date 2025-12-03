@@ -6,7 +6,7 @@ This project investigates how effectively modern Large Language Models (LLMs), i
 
 Running the script in [fetch_artifact_set.py](fetch_artifact_set.py) will generate a list of artifact names. Those names are randomly selected from the list of all artifacts from BugSwarm. The size of the list can be adjusted by changing the `NUM_ARTIFACTS`variable in the script. The `MAX_TOKENS` variable limits the script to select an artifact that has tokens (build log + code diffs) under a threshold. Also, the script is only selecting artifact that uses Java, as the build logs between Java and Python artifacts are very different.
 
-[java_artifacts_40.txt](java_artifacts_40.txt) already contains 40 randomly selected artifact names.
+[data/java_artifacts_40.txt](./data/java_artifacts_40.txt) already contains 40 randomly selected artifact names.
 
 ## 2. Set up and Generate Bug Reports
 
@@ -105,4 +105,6 @@ We manually scored all the reports using the custom rubric and computed a statis
 
 Here are the results of the statistical analysis:
 ![Screenshot](./image/table1.png)
+
+All the scoring can be found [here](./data/Bug%Report%Manuel%Evaluation%Scores). 
 
