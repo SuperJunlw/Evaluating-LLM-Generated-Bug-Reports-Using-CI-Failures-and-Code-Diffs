@@ -24,9 +24,15 @@ Clone the repository
 
 Install the dependencies:
 
-Install google.generativeai for Gemini:  `pip3 install google.generativeai`
+Install google.generativeai for Gemini:  
+```
+pip3 install google.generativeai
+```
   
-Install openai for OpenAI: `pip3 install openai`
+Install openai for OpenAI: 
+```
+pip3 install openai
+```
   
 Install the readability tool, we use `textdescriptives` to automatically generate a readability score for the bug report:
 ```
