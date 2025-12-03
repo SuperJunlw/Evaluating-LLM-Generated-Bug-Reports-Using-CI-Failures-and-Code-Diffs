@@ -53,7 +53,7 @@ To run the project environment in Docker:`
 docker build -t llm-bug-report
 docker run -it  llm-bug-report
 ```
-To run the project environment in Docker with a sandbox:
+To run the project environment in Docker with a sandbox(Can be used to copy/move files between local and docker environment):
 ```
 mkdir ~/llm-sandbox
 docker run -it -v ~/llm-sandbox:/sandbox llm-bug-report
@@ -63,7 +63,7 @@ To run the project without building and directly from DockerHub:
 docker pull ahnaf005/llm-bug-report:latest
 docker run -it ahnaf005/llm-bug-report
 ```
-After running either of these options, you can see the cmd environment inside the project(app) directory and follow the next section to actually generate bug reports. If there are any permission-related issues, try using `sudo` before the `docker` commands.
+After running either of these options, you can see the command line interface (CLI) inside the project(app) directory and follow the next section to actually generate bug reports. If there are any permission-related issues, try using `sudo` before the `docker` commands. Inside the docker environment, commands like `less` and `vim` can be used to view the reports.
 
 #### To generate the bug report
 
