@@ -1,117 +1,148 @@
-Title: services-camel tests fail with NullPointerException in BinaryMetadataProcessorTest (build PR #725)
+Bug Report: services-camel tests failing (BinaryMetadataProcessorTest NPEs) — PR build
 
 Summary
-- CI build (Travis) for PR #725 failed during the "mvn test" phase. The failure is localized to the services-camel module.
-- Three tests in edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest error with NullPointerException:
-  - validTest at BinaryMetadataProcessorTest.java:102
-  - nonbinaryTest at BinaryMetadataProcessorTest.java:129
-  - noLocalBinaryTest at BinaryMetadataProcessorTest.java:149
-- The rest of the reactor packages completed/ran tests successfully; services-camel is the only module failing, causing overall BUILD FAILURE.
+- The CI build (Travis) for PR #725 failed during the mvn test phase. All modules compiled and many tests passed, but the services-camel module test suite failed with 3 Errors (NullPointerException) in edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest. The build produced no code diff (attempt to fetch returned 404), so the failing changes could not be inspected automatically.
 
-Build / Environment
-- CI: Travis (Ubuntu 14.04 Trusty image)
-- Java: Oracle JDK 8 (1.8.0_151)
-- Maven: 3.5.2
-- Maven command used: mvn test -pl access-common,access,admin,deposit,fcrepo-clients,metadata,persistence,security,solr-ingest,solr-search,sword-server,services-camel
-- Full build log attached (excerpts below). Build finished at 2018-04-18T18:34:16Z.
-- Note: CODE DIFF in provided data returned a 404 JSON (no code diff available in this payload).
-
-Failing Tests (from log)
+Affected component
 - Module: services-camel
-- Test class: edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest
-- Errors (NPE):
-  - BinaryMetadataProcessorTest.validTest — java.lang.NullPointerException at BinaryMetadataProcessorTest.java:102
-  - BinaryMetadataProcessorTest.nonbinaryTest — java.lang.NullPointerException at BinaryMetadataProcessorTest.java:129
-  - BinaryMetadataProcessorTest.noLocalBinaryTest — java.lang.NullPointerException at BinaryMetadataProcessorTest.java:149
+- Failing tests:
+  - edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest.nonbinaryTest (NPE at line 129)
+  - edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest.validTest (NPE at line 102)
+  - edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest.noLocalBinaryTest (NPE at line 149)
+- Build system: Maven (3.5.2), Java 1.8.0_151, Travis CI (Ubuntu 14.04).
 
-Relevant log excerpts
-- Final failure summary:
+Build summary / context (from BUILD LOG)
+- mvn install (with -DskipTests) succeeded for the whole multi-module project.
+- mvn test -pl ...services-camel run executed and many modules' tests passed.
+- Failure occurs only during the services-camel test execution; particular suite BinaryMetadataProcessorTest produced three NullPointerExceptions; subsequent test run aborted and Maven reported BUILD FAILURE for services-camel.
+- Full failing block excerpt (relevant lines):
+
   [ERROR] Tests run: 58, Failures: 0, Errors: 3, Skipped: 0
-  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.20:test (default-test) @ services-camel: There are test failures.
+  [ERROR] Errors:
+  [ERROR]   BinaryMetadataProcessorTest.noLocalBinaryTest:149 » NullPointer
+  [ERROR]   BinaryMetadataProcessorTest.nonbinaryTest:129 » NullPointer
+  [ERROR]   BinaryMetadataProcessorTest.validTest:102 NullPointer
 
-- NPE lines:
-  [ERROR] nonbinaryTest(edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest)  Time elapsed: 0.499 s  <<< ERROR!
-  java.lang.NullPointerException
-      at edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest.nonbinaryTest(BinaryMetadataProcessorTest.java:129)
+  Stack traces (from BUILD LOG):
+  - nonbinaryTest: java.lang.NullPointerException at BinaryMetadataProcessorTest.nonbinaryTest(BinaryMetadataProcessorTest.java:129)
+  - validTest: java.lang.NullPointerException at BinaryMetadataProcessorTest.validTest(BinaryMetadataProcessorTest.java:102)
+  - noLocalBinaryTest: java.lang.NullPointerException at BinaryMetadataProcessorTest.noLocalBinaryTest(BinaryMetadataProcessorTest.java:149)
 
-  [ERROR] validTest(edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest)  Time elapsed: 0.001 s  <<< ERROR!
-  java.lang.NullPointerException
-      at edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest.validTest(BinaryMetadataProcessorTest.java:102)
+- Maven points to surefire reports for details:
+  Please refer to /home/travis/build/UNC-Libraries/Carolina-Digital-Repository/services-camel/target/surefire-reports
 
-  [ERROR] noLocalBinaryTest(edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest)  Time elapsed: 0.008 s  <<< ERROR!
-  java.lang.NullPointerException
-      at edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest.noLocalBinaryTest(BinaryMetadataProcessorTest.java:149)
+- Note: An earlier maven compile warnings about invalid/corrupt jars in ~/.m2 (puretls, cog-jglobus) appeared during mvn install, but they did not fail the install and tests for other modules passed; they are likely unrelated to the NPEs but worth noting if tests rely on those dependencies.
 
-- Warnings earlier in same module (may be informative):
-  - Many "Invalid qualified path ... cannot construct PID" warnings from PIDs helper — test data contain example URLs.
-  - Several "error reading ... jar; error in opening zip file" earlier but those related to other modules and the install phase succeeded.
+Code diff retrieval
+- The provided CODE DIFF content is an error JSON with HTTP 404:
+  {
+    "_error": {
+      "code": 404,
+      "message": "The requested URL was not found on the server.  If you entered the URL manually please check your spelling and try again."
+    },
+    "_status": "ERR"
+  }
+- Because the diff could not be retrieved, I cannot point to the exact code changes that caused the test breakage.
 
-Impact
-- The PR's CI build is red; services-camel module tests are blocking the merge.
-- Breaks automated verification and may mask other regressions until fixed.
+Observed behavior (detailed)
+- Running the services-camel test suite causes 3 tests in BinaryMetadataProcessorTest to throw NullPointerException. The NPEs occur in the test methods themselves (lines referenced above), which indicates a null object used in the test setup or that a dependency the test expects (mock, bean, or returned value) is now null due to a code change.
+- No more detailed NPE stack frames are printed in the provided excerpt beyond the test line numbers (the test code calls into production code; stack frames for production method calls are not present in the snippet). The surefire reports will contain the full stack traces and the values of assertions in the tests.
 
-Analysis / Likely Causes
-Since the failures are NullPointerExceptions that originate inside test methods (not assertions failing), likely causes include:
-1. Test setup did not initialize required mocks or Spring beans:
-   - A @Before method may not have successfully created or injected a test dependency used at those line numbers.
-   - Mockito mocks or Spring application context bean definitions may be missing or changed.
-2. API/implementation change in services-camel code: a method that the test expects to return a non-null object now returns null (e.g., due to behavior change, changed return contract, or new requirement).
-3. Test resources not present in the test classpath or changed resource paths leading to nulls.
-4. Changes in other modules (dependency versions, class names, bean names) causing injection to fail at runtime within the test context.
-5. The provided CODE DIFF was missing (404), so recent changes in the PR cannot be correlated from this payload. The NPE could be introduced by the PR under test.
+Expected behavior
+- All tests in services-camel (including BinaryMetadataProcessorTest) should pass. BinaryMetadataProcessorTest should properly verify BinaryMetadataProcessor behavior and not throw NPEs.
 
-Immediate next steps to reproduce locally
-1. Checkout the same PR branch/merge commit used by Travis.
-2. Run the failing test class only to reproduce fast:
-   - mvn -Dtest=edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest test -pl services-camel -e -X
-3. Inspect surefire reports for full stack traces:
-   - services-camel/target/surefire-reports/*.txt or *.txt.dump
-4. Run with debugger or add logging/prints in BinaryMetadataProcessorTest to determine which variable is null at the failing lines (lines 102, 129, 149).
-5. If tests are Spring-driven, run with -Dspring.profiles.active=test (if used) and enable full logging to see bean instantiation errors.
+Probable root causes (hypotheses)
+Because we cannot see the code diff (404), probable causes include:
 
-Recommended investigation checklist
-- Open BinaryMetadataProcessorTest and inspect lines referenced in NPEs:
-  - Identify the variable(s) dereferenced at lines 102, 129, 149.
-  - Find how those variables are initialized (mocks, @Autowired, @Before methods).
-- Check test @Before setup:
-  - Are MockitoAnnotations.initMocks(this) or MockitoExtension used?
-  - Is Spring test context loaded correctly? Any missing XML or classpath resources?
-- Check services-camel recent changes:
-  - Review the PR/commit(s) affecting BinaryMetadataProcessor or related services to see API or behavior changes.
-  - If the PR removed/renamed a bean or changed an interface, tests may not have been updated.
-- Verify service bean definitions and component scanning used by tests:
-  - If tests depend on a bean by name, ensure the bean name hasn't changed.
-- Inspect test resource loading:
-  - If tests read files (e.g., sample binary metadata), confirm paths are present in the test resources.
-- Search for similar failures locally: run the same tests on developer machine and CI to compare.
+1. Test setup changes / dependency injection changes
+   - A Spring bean or Mockito mock that BinaryMetadataProcessorTest relies on is no longer being initialized or injected (e.g., method or field name change, new constructor required).
+   - A test fixture or test helper returned null (an upstream change changed a method to return null or removed a resource used by tests).
 
-Potential quick fixes (depending on root cause)
-- If mocks not initialized: ensure MockitoAnnotations.initMocks(this) or @RunWith(MockitoJUnitRunner.class) present.
-- If Spring injection failing: fix test context config (XML or @ContextConfiguration) or update bean name/qualifier in test.
-- If the tested code now returns null in cases, update code to preserve prior contract or update tests to match new contract. Prefer returning Optional or explicit null-check with informative exception.
-- If PR removed or altered a helper method/class used by the test, revert or adapt the tests.
+2. API or behavior change in BinaryMetadataProcessor (or related classes)
+   - A method used by the test now returns null instead of a valid object, or parameters required by a method are now mandatory and cause null.
+   - A refactor changed a return type or moved a helper method, causing tests to receive null.
 
-Suggested diagnostic commands
-- Run failing test with debug and full stack trace:
-  mvn -Dtest=edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest -pl services-camel -DskipTests=false test -e -X
-- Print surefire report(s) on CI to get full stack trace:
-  cat services-camel/target/surefire-reports/*.txt
+3. Environment/configuration change
+   - Tests rely on an external resource or configuration now missing/renamed; e.g., an expected property key changed so a component wasn't created.
+   - The earlier warnings about corrupt jars might indicate a corrupted dependency in the build cache, but since other tests passed and the failures are NPEs in tests, this is less likely.
 
-Additional notes from build log
-- The build before test phase (mvn install -DskipTests=true ...) succeeded (BUILD SUCCESS). The unit & integration test execution (mvn test ... services-camel included) is where the failure occurs. That suggests compilation is ok and the problem is test runtime (mocking/beans/resources).
-- Many Camel route tests and others in services-camel passed earlier in the same test run; failure is confined to BinaryMetadataProcessorTest — this indicates the problem is likely local to that test class or the class it exercises.
+4. Recent changes to code under test not covered by tests
+   - The PR may have introduced a change that broke the contract expected by existing tests.
 
-Attachments / Artifacts
-- Full Travis build log supplied by user (included above).
-- surefire reports should be inspected at services-camel/target/surefire-reports (CI message pointed to them).
+Immediate next steps to reproduce (locally)
+1. Checkout the same commit/PR that triggered CI (FETCH_HEAD or the PR branch).
+2. Run only the failing module tests to get full stack traces:
+   - mvn -Dtest=BinaryMetadataProcessorTest -pl services-camel test
+   - or run the single failing tests:
+     mvn -Dtest=edu.unc.lib.dl.services.camel.BinaryMetadataProcessorTest#validTest -pl services-camel test
+3. Open the surefire report for tests to see full stack traces:
+   services-camel/target/surefire-reports/*.txt and *.xml
+4. Run the failing test(s) in an IDE with breakpoints at the test lines (lines 102, 129, 149 in BinaryMetadataProcessorTest) to inspect which variable is null.
+5. Compare the current production class BinaryMetadataProcessor and any classes used by these tests against the previous working commit (git diff to an earlier passing commit) to find what changed.
 
-Action items for developer(s)
-1. Reproduce the failure locally as described.
-2. Inspect BinaryMetadataProcessorTest at the failing line numbers for which object is null.
-3. If the test's setup is the issue, add/restore proper initialization or update test to new behavior.
-4. If code changes in PR caused the null, adjust implementation to maintain expected behavior or update the test and other dependent code accordingly.
-5. Re-run the module tests and then the full CI test command.
+Suggested debugging checklist
+- Obtain full stack traces from surefire-reports in CI artifacts or run locally.
+- Inspect BinaryMetadataProcessorTest at lines referenced to see which variables are null (e.g., mocked service, returned object, injected bean).
+- Check test setup (@Before, @BeforeClass, mocks) for missing initialization or changed method names/constructors.
+- Verify production code changes in BinaryMetadataProcessor and related classes (especially constructors or methods used in tests).
+- Run tests with Maven -e and -X to get more verbose logs if necessary.
+- If the tests use Spring context, run them with DEBUG logging for initialization to ensure beans are created.
+
+Recommended code fixes / mitigations
+(These are general because the code diff is not available.)
+
+1. If mock/bean was removed/renamed:
+   - Update the test to wire the new bean name or new constructor signature.
+   - Restore backward-compatible factory/methods in production code if the removal broke test contracts.
+
+2. If a production API now returns null:
+   - Update the production method to return an empty object or Optional instead of null (preferred) or update tests to handle Optional/absent values.
+   - Add null checks and clear error reporting so tests fail with useful messages instead of NPEs.
+
+3. If Spring config changed:
+   - Ensure the test application context includes the required bean definitions.
+   - Add explicit @MockBean/@Autowired in tests or use Mockito to provide required mocks.
+
+4. Improve tests:
+   - Add assertions in the test setup to fail early if required mocks/beans are null.
+   - Use explicit Mockito.when(...) stubbing for any dependencies the processor must call.
+
+5. If this PR intended to change behavior:
+   - Update BinaryMetadataProcessorTest expectations to match new behavior, and update test fixtures accordingly.
+   - Add migration notes in PR description to explain API changes to other developers.
+
+Actionable immediate tasks for the author of the PR
+1. Provide the code diff or confirm which files were modified in the PR (the automation returned 404; please paste the diff here or attach the patch).
+2. Run the failing tests locally to capture full stack traces and confirm which variables are null at the test lines.
+3. Share the surefire-reports for services-camel with full traces.
+4. If you intentionally changed BinaryMetadataProcessor API/bean wiring, update tests accordingly and ensure backward compatibility or update dependent modules/test setups.
+
+Other observations from build log (non-blocking)
+- There were several warnings about invalid/corrupt jars in local Maven repository (com.claymoresystems:puretls and org.globus.jglobus:cog-jglobus). They appeared as "error reading ... error in opening zip file" during compile in earlier modules. They did not prevent mvn install but could cause problems if those dependencies are needed by services-camel tests. Consider clearing/refreshing the Maven cache if odd errors persist:
+  - mvn dependency:purge-local-repository -DmanualInclude=com.claymoresystems:puretls,org.globus.jglobus:cog-jglobus
+  - Or delete ~/.m2/repository/com/claymoresystems and ~/.m2/repository/org/globus and re-run mvn install.
+
+Request for information
+- Please provide:
+  - The code diff for the PR (the CODE DIFF endpoint returned 404).
+  - The BinaryMetadataProcessorTest test class (or at least the code around lines 100–150).
+  - The BinaryMetadataProcessor production class (or any class changed by your PR that BinaryMetadataProcessorTest depends on).
+  - surefire report files from services-camel/target/surefire-reports (or paste the full stack traces).
+
+Priority / Impact
+- High: Blocking CI build; services-camel module tests failing prevents merge of PR. Need to fix or update tests/prod code before the branch can be merged.
 
 If you want, I can:
-- Parse the BinaryMetadataProcessorTest.java file if you paste it here and point to the relevant lines (102/129/149) to identify the likely null variable and suggest exact code changes.
-- Suggest a concrete patch once I can see the test and the class under test.
+- Parse additional logs or the surefire report if you paste it in.
+- Propose a specific code change if you provide the test snippet and the production classes modified in the PR.
+- Suggest a temporary suppression for the failing tests (not recommended) until a proper fix is implemented.
+
+Summary checklist for developer to resolve
+- [ ] Provide code diff / patch (404 prevented retrieval).
+- [ ] Run failing tests locally and capture full stack traces.
+- [ ] Inspect BinaryMetadataProcessorTest to identify null variable(s).
+- [ ] Inspect production changes introduced by PR that affect constructor, return values, or Spring wiring.
+- [ ] Fix production code or tests (restore contract or update test to new contract).
+- [ ] Re-run mvn -pl services-camel test locally and on CI.
+
+--- End of bug report ---
