@@ -86,6 +86,9 @@ If there is any permission related issues, try running the following
 ```
 chmod +x 'executable-file-name'
 ```
+
+The [Output](./output) contains LLM-generated bug reports and their readability scores for over 40 artifact.
+
 ## 3. Evaluation
 
 ### 3.1. Custom rubric
